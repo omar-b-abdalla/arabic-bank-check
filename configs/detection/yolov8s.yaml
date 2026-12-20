@@ -1,0 +1,58 @@
+# Detection training config for Part A.
+#
+# Real run (vast.ai): every key below is used as-is.
+# Smoke run: a small subset is overridden by --smoke (epochs / batch / imgsz / device).
+#
+# Class IDs are fixed by the cohort: 0 = legal_amount, 1 = courtesy_amount.
+# See docs/PROJECT_BRIEF.md for the metric definitions and the bbox
+# annotation rules; nothing here violates them (boxes stay axis-aligned).
+
+# Architecture / weights ----------------------------------------------------
+# Use the COCO-pretrained `yolov8s.pt` checkpoint for transfer learning.
+# Smoke runs swap to `yolov8n.pt` (smaller, faster CPU inference) via
+# train_detection.py's --smoke flag.
+model: yolov8s.pt
+
+# Data manifest names (resolved by prepare_yolo into data/yolo/<name>/) -----
+data_name: full
+
+# Optimisation --------------------------------------------------------------
+epochs: 100
+batch: 16
+imgsz: 1280     # Checks are wide (~1152x420 typical, some 2362x878).
+optimizer: SGD
+lr0: 0.01
+lrf: 0.01       # final LR = lr0 * lrf (cosine).
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+seed: 42
+patience: 30    # early-stop on no val improvement.
+device: 0       # one GPU on vast.ai.
+workers: 4
+
+# Logging / saving ----------------------------------------------------------
+project: runs/detection
+name: full
+exist_ok: true
+save_period: 10
+verbose: true
+
+# Augmentations -------------------------------------------------------------
+# Arabic text is RTL; do not horizontal-flip. Checks have a fixed top/down
+# orientation; do not vertical-flip. Mosaic/copy-paste are kept off because
+# they produce nonsensical multi-check composites that would confuse the
+# class-1 (courtesy) classifier.
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.20
+degrees: 0.0
+translate: 0.05
+scale: 0.30
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.0
+mosaic: 0.0
+mixup: 0.0
+copy_paste: 0.0

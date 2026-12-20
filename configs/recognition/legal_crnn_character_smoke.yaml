@@ -1,0 +1,37 @@
+# Smoke overlay for the character-level CRNN.
+# image_height MUST stay at 140 — the CNN backbone is dimension-locked
+# (six pooling stages collapse 140 → 1; halving to 70 would under-shave
+# and crash the head conv). We halve only the width to keep the smoke
+# under the 5-minute laptop CPU budget.
+
+architecture: crnn_character
+
+# Smaller LSTM than the full config so 16 samples × 2 epochs fits CPU memory.
+lstm_hidden: 128
+lstm_layers: 1
+dropout: 0.0
+
+# Preprocessing — keep height at 140 (CNN requires it), halve width.
+image_height: 140
+max_width: 670
+flip_horizontal: true
+
+# Tiny budget.
+epochs: 2
+batch_size: 2
+lr: 0.001
+weight_decay: 0.0001
+grad_clip: 5.0
+seed: 42
+patience: 0
+augment: false
+
+# Smoke runs only on the smoke manifest (both for train and val).
+train_manifest: data/manifests/smoke.txt
+val_manifest: data/manifests/smoke.txt
+
+# Output.
+project: runs/legal_crnn_character
+name: smoke
+device: cpu
+num_workers: 0

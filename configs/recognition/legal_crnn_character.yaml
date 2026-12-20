@@ -1,0 +1,34 @@
+# Paper-aligned CRNN+CTC config for character-level Arabic legal recognition.
+# Loaded by scripts/train_legal.py when architecture == 'crnn_character'.
+
+architecture: crnn_character
+
+# Backbone hyper-parameters.
+lstm_hidden: 256
+lstm_layers: 2
+dropout: 0.1
+
+# Preprocessing — paper sizes.
+image_height: 140
+max_width: 1340
+flip_horizontal: true
+
+# Optimisation.
+epochs: 100
+batch_size: 32
+lr: 0.001
+weight_decay: 0.0001
+grad_clip: 5.0
+seed: 42
+patience: 30
+augment: true
+
+# Manifests.
+train_manifest: data/manifests/train.txt
+val_manifest: data/manifests/val.txt
+
+# Output.
+project: runs/legal_crnn_character
+name: full
+device: cuda
+num_workers: 4

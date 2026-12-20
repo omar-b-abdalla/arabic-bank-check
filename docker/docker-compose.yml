@@ -1,0 +1,41 @@
+# Local CPU parity test for the cloud training image.
+#
+# Mounts the repo and the licensed dataset into the same paths the cloud
+# scripts use, so running ``smoke_part_a/b/c/e2e.sh`` inside the container
+# is byte-for-byte the same code path as a vast.ai instance running the
+# same image. The only differences are device=cpu (no GPU on this Mac)
+# and dataset volume (cloud downloads the tarball, local mounts the
+# already-extracted folders).
+#
+# Spin up:
+#   docker compose -f docker/docker-compose.yml run --rm train bash
+#
+# Run all smokes inline:
+#   docker compose -f docker/docker-compose.yml run --rm train \
+#       bash -c "bash scripts/smoke_part_a.sh \
+#                && bash scripts/smoke_part_b.sh \
+#                && bash scripts/smoke_part_c.sh \
+#                && bash scripts/smoke_e2e.sh"
+
+services:
+  train:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.train
+    image: checks-train:local
+    working_dir: /workspace/checks
+    environment:
+      # Force CPU mode so M-series laptops without nvidia-container-runtime
+      # don't try to claim a GPU.
+      - CUDA_VISIBLE_DEVICES=
+      - PATH=/usr/local/bin:/usr/bin:/bin:/root/.local/bin
+    volumes:
+      # Bind-mount the whole repo so changes to source / configs / data
+      # manifests show up without rebuilding.
+      - ../:/workspace/checks
+      # The licensed image folders live outside the repo; mount them too
+      # if you have them on disk. Comment these out to skip dataset-
+      # dependent smokes (parser / model unit tests still run).
+      - ../CheckImages:/workspace/checks/CheckImages:ro
+      - ../CheckImages-Test:/workspace/checks/CheckImages-Test:ro
+    command: ["/bin/bash"]

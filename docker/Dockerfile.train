@@ -1,0 +1,65 @@
+# syntax=docker/dockerfile:1.7
+#
+# Reproducible training image for the cloud campaign and the local
+# parity check. Built on a slim Python base so we can rely on uv to
+# resolve and install our exact pinned dependencies (including the
+# torch + ultralytics CUDA wheels on a real GPU host).
+#
+# Usage:
+#   docker build -f docker/Dockerfile.train -t checks-train .
+#   docker run --rm -it -v "$(pwd):/workspace/checks" checks-train bash
+#
+# The local docker-compose file in this directory wraps that for you.
+
+FROM python:3.11-slim-bookworm
+
+# System packages ----------------------------------------------------------
+# Build-essential is needed for any sdist falls (e.g. legacy numpy paths).
+# libgl1 + libglib2.0 are pulled in by opencv-python-headless's runtime
+# imports; without them ``import cv2`` fails at module import time.
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    ca-certificates \
+    curl \
+    git \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# uv ------------------------------------------------------------------------
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
+    && mv /root/.local/bin/uv /usr/local/bin/uv \
+    && uv --version
+
+# Repo layout --------------------------------------------------------------
+WORKDIR /workspace/checks
+
+# Copy lockfile bits first so the slow ``uv sync`` layer caches when only
+# source changes.
+COPY pyproject.toml uv.lock README.md .python-version ./
+
+# Resolve and install dependencies (without the project itself, which the
+# repo bind-mount supplies at runtime in the compose flow). ``--frozen``
+# guarantees we honour the lockfile and never re-resolve.
+RUN uv sync --frozen --no-install-project --extra dev
+
+# Copy the source last so deps stay cached when only Python changes.
+COPY src ./src
+COPY scripts ./scripts
+COPY configs ./configs
+COPY tests ./tests
+COPY data/manifests ./data/manifests
+COPY docs ./docs
+
+# Re-install the project itself so ``uv run`` finds the local package.
+RUN uv sync --frozen --extra dev
+
+# Pre-warm the Ultralytics weights cache so cloud bootstrap doesn't have
+# to pull them again on first run. Failing this is non-fatal — the
+# weights are downloaded lazily on first ``YOLO('yolov8s.pt')``.
+RUN uv run python -c "from ultralytics import YOLO; YOLO('yolov8n.pt'); YOLO('yolov8s.pt')" \
+    || echo "[warn] yolo weight pre-warm failed; will fetch on first run"
+
+# Default to an interactive shell. Cloud scripts override.
+CMD ["/bin/bash"]

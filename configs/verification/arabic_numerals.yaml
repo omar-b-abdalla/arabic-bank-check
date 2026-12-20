@@ -1,0 +1,154 @@
+# Arabic numeric word → integer lookup tables for Part D's parser.
+#
+# All variants of each value (with/without hamza, with/without taa marbuta,
+# accusative/genitive forms) live here so the parser can stay pure lookup-
+# and-add. We normalise hamza variants (أ/إ/آ) to bare alif before lookup,
+# but the source-of-truth here keeps the canonical spellings for clarity.
+
+units:
+  واحد: 1
+  واحده: 1
+  واحدة: 1
+  اثنان: 2
+  اثنين: 2
+  اثنا: 2
+  اثنتان: 2
+  اثنتين: 2
+  ثلاث: 3
+  ثلاثة: 3
+  ثلاثه: 3
+  اربع: 4
+  أربع: 4
+  اربعة: 4
+  أربعة: 4
+  اربعه: 4
+  أربعه: 4
+  خمس: 5
+  خمسة: 5
+  خمسه: 5
+  ست: 6
+  ستة: 6
+  سته: 6
+  سبع: 7
+  سبعة: 7
+  سبعه: 7
+  ثمان: 8
+  ثمانية: 8
+  ثمانيه: 8
+
+  تسع: 9
+  تسعة: 9
+  تسعه: 9
+  عشر: 10
+  عشره: 10
+  عشرة: 10
+
+# Tens (20, 30, ... 90).
+tens:
+  عشرون: 20
+  عشرين: 20
+  ثلاثون: 30
+  ثلاثين: 30
+  اربعون: 40
+  أربعون: 40
+  اربعين: 40
+  أربعين: 40
+  خمسون: 50
+  خمسين: 50
+  ستون: 60
+  ستين: 60
+  سبعون: 70
+  سبعين: 70
+  ثمانون: 80
+  ثمانين: 80
+  تسعون: 90
+  تسعين: 90
+
+# Hundreds (100..900). The taa-marbuta / heh variants are common in handwriting.
+hundreds:
+  مائة: 100
+  مائه: 100
+  مئة: 100
+  مئه: 100
+  مائتان: 200
+  مائتين: 200
+  مئتان: 200
+  مئتين: 200
+  ثلاثمائة: 300
+  ثلاثمائه: 300
+  ثلاثمئه: 300
+  اربعمائة: 400
+  أربعمائة: 400
+  اربعمائه: 400
+  أربعمائه: 400
+  خمسمائة: 500
+  خمسمائه: 500
+  ستمائة: 600
+  ستمائه: 600
+  سبعمائة: 700
+  سبعمائه: 700
+  ثمانمائة: 800
+  ثمانمائه: 800
+  تسعمائة: 900
+  تسعمائه: 900
+
+# Thousands. ``ألف`` alone = 1000; ``ألفان``/``ألفين`` = 2000;
+# ``X آلاف`` = X * 1000 where X is 3..9. We list both senses by giving
+# every form a value of 1000 and treating the numbers next to it as
+# multipliers.
+thousands_singular:
+  الف: 1000
+  ألف: 1000
+  الفا: 1000
+  ألفا: 1000
+  الفاً: 1000
+  ألفاً: 1000
+
+thousands_dual:
+  ألفان: 2000
+  ألفين: 2000
+  الفان: 2000
+  الفين: 2000
+
+thousands_plural:        # used as multiplier with units 3..9
+  آلاف: 1000
+  الاف: 1000
+  ألاف: 1000
+
+# Millions are listed for completeness even though courtesy amounts above
+# 1M would be unusual on a personal cheque.
+millions_singular:
+  مليون: 1000000
+
+millions_dual:
+  مليونان: 2000000
+  مليونين: 2000000
+
+millions_plural:
+  ملايين: 1000000
+
+# Words that appear inside legal amounts but contribute no value.
+framing_words:
+  - ريال
+  - ريالا
+  - ريالاً
+  - ريالات
+  - فقط
+  - لا
+  - غير
+  - وقدره
+  - هلله
+  - هللة
+  - هللات
+  # Sub-fragment artefacts in case the reconstructor leaves unmerged
+  # SPECIAL_UNITS pieces behind. Treating them as framing means a partial
+  # decode still yields a usable integer rather than blowing up the parser.
+  - ر
+  - يا
+  - ل
+  - أ
+  - لف
+  - آ
+
+conjunctions:
+  - و

@@ -1,0 +1,36 @@
+# CRNN training config for Part B (courtesy amount recognition).
+# Smoke run overrides epochs / batch / device / manifest via train_courtesy.py --smoke.
+
+# Architecture
+lstm_hidden: 256
+lstm_layers: 2
+dropout: 0.10
+
+# Preprocessing
+image_height: 32
+max_width: 256
+
+# Optimisation
+epochs: 80
+batch_size: 32
+lr: 0.001
+weight_decay: 0.0
+optimizer: AdamW
+scheduler: cosine
+warmup_epochs: 2
+grad_clip: 5.0
+seed: 42
+patience: 20
+
+# Augmentations (training only)
+augment: true
+
+# Data manifests (resolved relative to the repo root)
+train_manifest: data/manifests/train.txt
+val_manifest: data/manifests/val.txt
+
+# Output
+project: runs/courtesy
+name: full
+device: cuda
+num_workers: 4

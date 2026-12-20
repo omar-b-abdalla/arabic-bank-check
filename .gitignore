@@ -1,0 +1,41 @@
+# Licensed dataset – never commit
+CheckImages/
+CheckImages-Test/
+*.tif
+
+# Training and experiment outputs
+runs/
+.local/
+
+# Derivative dataset artifacts (license follows from the source images)
+data/yolo/
+data/crops/
+
+# Python build / cache
+__pycache__/
+.venv/
+*.pyc
+*.egg-info/
+
+# Model weights and exports – never commit
+*.pt
+*.onnx
+*.engine
+*.torchscript
+
+# Tooling caches
+.ruff_cache/
+.mypy_cache/
+
+# OS / editor
+.DS_Store
+
+# Packaged artifacts (tarballs and their sha256 sidecars)
+dataset.tar.gz
+dataset.tar.gz.sha256
+artifacts.tar.gz
+artifacts.tar.gz.sha256
+docs/DEMO_PREP.md
+docs/DEMO_PREP.pdf
+docs/DEMO_WALKTHROUGH.md
+docs/DEMO_WALKTHROUGH.pdf

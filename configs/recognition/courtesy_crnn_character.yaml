@@ -1,0 +1,39 @@
+# Character-level CRNN+CTC config for Part B (courtesy amount recognition).
+# Mirrors configs/recognition/legal_crnn_character.yaml's hyperparameters
+# with courtesy-specific geometry (max_width chosen to balance padding
+# fraction against horizontal-squeeze rate; see
+# docs/COURTESY_FAILURE_ANALYSIS.md and the Step-6 port).
+
+architecture: crnn_character
+
+# Backbone hyper-parameters.
+lstm_hidden: 256
+lstm_layers: 2
+dropout: 0.1
+
+# Preprocessing — H=140 to match the 6-stage CNN's pool chain;
+# max_width=768 yields padding median 37% vs baseline 57% at 6.34%
+# horizontal squeeze rate (no truncation; oversize widths get scaled).
+image_height: 140
+max_width: 768
+
+# Optimisation.
+epochs: 100
+batch_size: 32
+lr: 0.001
+weight_decay: 0.0001
+optimizer: AdamW
+grad_clip: 5.0
+seed: 42
+patience: 30
+augment: true
+
+# Manifests.
+train_manifest: data/manifests/train.txt
+val_manifest: data/manifests/val.txt
+
+# Output.
+project: runs/courtesy_char
+name: full
+device: cuda
+num_workers: 4
