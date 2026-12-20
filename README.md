@@ -4,6 +4,8 @@ Reads the amount on an Arabic bank check twice, once from the digits (the *court
 
 ICS 472 Natural Language Processing, KFUPM, term 252 (spring 2026). A two-person project by Omar Abdalla and his colleague Rashed.
 
+The course's project description is in [`docs/project-handout.pdf`](docs/project-handout.pdf).
+
 ![The pipeline](report/figures/fig_pipeline_diagram.png)
 
 ## What it does
