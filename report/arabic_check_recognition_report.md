@@ -1131,7 +1131,7 @@ parsing), and the conjunction [و]{lang=ar}.
 ## Source tree pointers
 
 The full implementation is at
-[github.com/Drob99/ICS472-NLP-Project](https://github.com/Drob99/ICS472-NLP-Project).
+[github.com/omar-b-abdalla/arabic-bank-check](https://github.com/omar-b-abdalla/arabic-bank-check).
 The end-to-end pipeline driver is `scripts/run_pipeline.py`;
 per-subsystem training drivers are `scripts/train_detection.py`,
 `scripts/train_courtesy.py`, and `scripts/train_legal.py`. The

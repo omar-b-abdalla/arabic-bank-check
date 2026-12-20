@@ -12,7 +12,7 @@ download/upload.
 **Estimated cost** (vast.ai 4090 ≈ $0.40/h): **$2.00–$2.50 total**.
 
 **Concrete values used throughout**:
-- Repo URL: `https://github.com/Drob99/ICS472-NLP-Project.git` (private)
+- Repo URL: `https://github.com/omar-b-abdalla/ICS472-NLP-Project.git` (private)
 - Release tag (dataset host): `v1-dataset` on the same repo
 - Dataset tarball SHA256:
   `9f3c8778de6826687dd54b8761aab429a2bc7ea6e2ef7f469210a7b7d8199993`
@@ -60,7 +60,7 @@ git ls-remote origin main           # confirms remote and local SHAs match
 ```
 
 The cloud instance will `git clone` from
-`https://github.com/Drob99/ICS472-NLP-Project.git`, so whatever's on `main`
+`https://github.com/omar-b-abdalla/ICS472-NLP-Project.git`, so whatever's on `main`
 is what runs on cloud. Confirm `dataset.tar.gz` is **not** pushed:
 
 ```bash
@@ -78,7 +78,7 @@ because both operations live under the `Contents` permission.
    tokens, **not** classic).
 2. Token name: `vast-ai-checks-readonly`.
 3. Expiration: 7 days (more than enough for one campaign).
-4. Repository access: **Only select repositories** → pick `Drob99/ICS472-NLP-Project`.
+4. Repository access: **Only select repositories** → pick `omar-b-abdalla/ICS472-NLP-Project`.
 5. Permissions → Repository permissions → **Contents: Read-only**.
 6. Generate token. Copy it immediately (GitHub shows it once).
 
@@ -121,16 +121,16 @@ the read-only PAT can both view metadata and pull bytes:
 # Authenticate gh CLI with the PAT (one-time per laptop)
 brew install gh                     # if not already installed
 gh auth login --with-token < ~/.cache/vast-pat.txt
-gh auth status                      # → Logged in to github.com as Drob99
+gh auth status                      # → Logged in to github.com as omar-b-abdalla
 
 # Confirm the release exists with both assets
-gh release view v1-dataset --repo Drob99/ICS472-NLP-Project
+gh release view v1-dataset --repo omar-b-abdalla/ICS472-NLP-Project
 # → should list dataset.tar.gz (~370 MB) and dataset.tar.gz.sha256 (~80 B)
 
 # Pull the small sidecar as a download smoke test
 mkdir -p /tmp/test-download && cd /tmp/test-download
 gh release download v1-dataset \
-    --repo Drob99/ICS472-NLP-Project \
+    --repo omar-b-abdalla/ICS472-NLP-Project \
     --pattern 'dataset.tar.gz.sha256'
 cat dataset.tar.gz.sha256
 # → 9f3c8778de6826687dd54b8761aab429a2bc7ea6e2ef7f469210a7b7d8199993  dataset.tar.gz
@@ -163,7 +163,7 @@ locally first.
 
 ## Section 1 – Publish the dataset as a private GitHub Release
 
-The release lives on the same private code repo (`Drob99/ICS472-NLP-Project`).
+The release lives on the same private code repo (`omar-b-abdalla/ICS472-NLP-Project`).
 Release assets are stored on GitHub's CDN, separate from git history — they
 won't enter the repo's working tree, won't show up in `git log`, won't be
 cloned by `git clone`. Anyone with read access to the repo can pull them
@@ -175,7 +175,7 @@ entirely, so you don't have to grant the PAT write access just to publish.
 
 ### Steps
 
-1. Open https://github.com/Drob99/ICS472-NLP-Project/releases/new in your
+1. Open https://github.com/omar-b-abdalla/ICS472-NLP-Project/releases/new in your
    browser.
 2. **Choose a tag** dropdown → type `v1-dataset` → click *"Create new tag:
    v1-dataset on publish"*.
@@ -269,7 +269,7 @@ ssh -p <port> root@<host>
 # 3.2 Inside the instance: clone the private repo using the PAT
 PAT="ghp_PASTE_YOUR_PAT_HERE"   # the one from §0.4
 cd /workspace
-git clone "https://${PAT}@github.com/Drob99/ICS472-NLP-Project.git" checks
+git clone "https://${PAT}@github.com/omar-b-abdalla/ICS472-NLP-Project.git" checks
 cd checks
 git rev-parse HEAD              # note the SHA, must match local
 
@@ -301,11 +301,11 @@ gh --version                    # confirms install
 
 # 3.7 Authenticate gh with the same PAT
 echo "$PAT" | gh auth login --with-token
-gh auth status                  # → Logged in to github.com as Drob99
+gh auth status                  # → Logged in to github.com as omar-b-abdalla
 
 # 3.8 Download the dataset from the private release, verify, extract
 gh release download v1-dataset \
-    --repo Drob99/ICS472-NLP-Project \
+    --repo omar-b-abdalla/ICS472-NLP-Project \
     --pattern 'dataset.tar.gz*'
 ls -lh dataset.tar.gz dataset.tar.gz.sha256
 sha256sum -c dataset.tar.gz.sha256
@@ -468,8 +468,8 @@ git push origin session/cloud-results
 rm ~/.cache/vast-pat.txt
 
 # Optional: delete the dataset release if you don't plan a second run
-gh release delete v1-dataset --repo Drob99/ICS472-NLP-Project --yes
-gh release delete-assets v1-dataset --repo Drob99/ICS472-NLP-Project --yes
+gh release delete v1-dataset --repo omar-b-abdalla/ICS472-NLP-Project --yes
+gh release delete-assets v1-dataset --repo omar-b-abdalla/ICS472-NLP-Project --yes
 # (delete the tag too)
 git push --delete origin v1-dataset
 
@@ -525,7 +525,7 @@ Don't proceed. Likely causes:
   `gh auth status` to confirm. Revoke and regenerate per §0.4.
 - **`gh release download` fails with 404.** The release tag isn't published
   on the repo, or you're pointing at the wrong repo name. From the cloud:
-  `gh release view v1-dataset --repo Drob99/ICS472-NLP-Project` to inspect.
+  `gh release view v1-dataset --repo omar-b-abdalla/ICS472-NLP-Project` to inspect.
 
 ### Training script crashes mid-campaign
 
@@ -616,16 +616,16 @@ bash scripts/smoke_part_a.sh && bash scripts/smoke_part_b.sh && \
   bash scripts/smoke_e2e.sh
 git push origin main
 bash scripts/package_dataset.sh
-# Web UI: create release v1-dataset on Drob99/ICS472-NLP-Project,
+# Web UI: create release v1-dataset on omar-b-abdalla/ICS472-NLP-Project,
 # upload dataset.tar.gz + dataset.tar.gz.sha256 as assets
-gh release view v1-dataset --repo Drob99/ICS472-NLP-Project   # verify
+gh release view v1-dataset --repo omar-b-abdalla/ICS472-NLP-Project   # verify
 # Set vast.ai billing alert at $5
 
 # === ON VAST.AI (after provisioning RTX 4090, on-demand) ===
 ssh -p <port> root@<host>
 PAT="ghp_PASTE_YOUR_PAT_HERE"
 cd /workspace
-git clone "https://${PAT}@github.com/Drob99/ICS472-NLP-Project.git" checks
+git clone "https://${PAT}@github.com/omar-b-abdalla/ICS472-NLP-Project.git" checks
 cd checks
 curl -LsSf https://astral.sh/uv/install.sh | sh && source $HOME/.local/bin/env
 uv sync --frozen
@@ -637,7 +637,7 @@ curl -fsSL https://github.com/cli/cli/releases/download/v2.92.0/gh_2.92.0_linux_
 echo "$PAT" | gh auth login --with-token
 
 # Pull and extract the dataset
-gh release download v1-dataset --repo Drob99/ICS472-NLP-Project --pattern 'dataset.tar.gz*'
+gh release download v1-dataset --repo omar-b-abdalla/ICS472-NLP-Project --pattern 'dataset.tar.gz*'
 sha256sum -c dataset.tar.gz.sha256
 tar xzf dataset.tar.gz
 
